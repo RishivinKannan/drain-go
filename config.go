@@ -203,12 +203,22 @@ func (c *TemplateMinerConfig) LoadConfig(filename string) error {
 		if v, ok := masking["masking"]; ok {
 			var maskingList []struct {
 				RegexPattern string `json:"regex_pattern"`
+				GrokPattern  string `json:"grok_pattern"`
 				MaskWith     string `json:"mask_with"`
 			}
 			if err := json.Unmarshal([]byte(v), &maskingList); err == nil {
 				instructions := make([]MaskingInstructor, 0, len(maskingList))
 				for _, mi := range maskingList {
-					instructions = append(instructions, NewRegexMaskingInstruction(mi.RegexPattern, mi.MaskWith))
+					if mi.GrokPattern != "" {
+						grokInstr, err := NewGrokMaskingInstruction(mi.GrokPattern, mi.MaskWith, nil)
+						if err != nil {
+							log.Printf("Warning: failed to compile grok pattern %q: %v", mi.GrokPattern, err)
+							continue
+						}
+						instructions = append(instructions, grokInstr)
+					} else if mi.RegexPattern != "" {
+						instructions = append(instructions, NewRegexMaskingInstruction(mi.RegexPattern, mi.MaskWith))
+					}
 				}
 				c.MaskingInstructions = instructions
 			} else {

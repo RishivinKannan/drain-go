@@ -205,7 +205,7 @@ func (tm *TemplateMiner) LoadState() {
 	if d, ok := tm.Drain.(*Drain); ok {
 		d.RootNode = nodeFromJSON(loaded.RootNode)
 		d.ClustersCounter = loaded.ClustersCounter
-	} else ic d, ok := tm.Drain.(*JaccardDrain); ok {
+	} else if d, ok := tm.Drain.(*JaccardDrain); ok {
 		d.RootNode = nodeFromJSON(loaded.RootNode)
 		d.ClustersCounter = loaded.ClustersCounter
 	}
